@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environments';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, of, tap } from 'rxjs';
+import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 import { AuthStatus, LoginResponse, User } from '../interfaces';
 
 @Injectable({
@@ -37,6 +37,11 @@ export class AuthService {
         map( () => true ),
 
         // TODO: Errores
+        catchError( err => {
+
+          return throwError( () => err.error.message )
+
+        } )
       )
 
     return of(true)
