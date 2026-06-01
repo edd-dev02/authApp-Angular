@@ -16,8 +16,8 @@ export class AuthService {
   private _authStatus = signal<AuthStatus>( AuthStatus.checking );
 
   // Exponer al mundo exterior sin el riesgo de modificar el estado de autenticación original
-  public currentUser = computed( () => this._currentUser );
-  public authStatus = computed( () => this._authStatus );
+  public currentUser = computed( () => this._currentUser() );
+  public authStatus = computed( () => this._authStatus() );
 
   constructor() { }
 
