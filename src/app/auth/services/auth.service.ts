@@ -10,40 +10,36 @@ import { AuthStatus, CheckTokenResponse, LoginResponse, User } from '../interfac
 export class AuthService {
 
   private readonly baseUrl: string = environment.baseUrl;
-  private http = inject( HttpClient );
+  private http = inject(HttpClient);
 
-  private _currentUser = signal<User | null>( null );
-  private _authStatus = signal<AuthStatus>( AuthStatus.checking );
+  private _currentUser = signal<User | null>(null);
+  private _authStatus = signal<AuthStatus>(AuthStatus.checking);
 
   // Exponer al mundo exterior sin el riesgo de modificar el estado de autenticación original
-  public currentUser = computed( () => this._currentUser() );
-  public authStatus = computed( () => this._authStatus() );
+  public currentUser = computed(() => this._currentUser());
+  public authStatus = computed(() => this._authStatus());
 
   constructor() { }
 
+  private setAuthentication(user: User, token: string): boolean {
+    this._currentUser.set(user);
+    this._authStatus.set(AuthStatus.authenticated);
+    localStorage.setItem('token', token);
+    return true;
+  }
+
   public login(email: string, password: string): Observable<boolean> {
 
-    const url = `${ this.baseUrl}/auth/login`;
+    const url = `${this.baseUrl}/auth/login`;
     const body = { email, password };
-      
-    return this.http.post<LoginResponse>( url, body )
+
+    return this.http.post<LoginResponse>(url, body)
       .pipe(
-        tap( ( {user, token} ) => {
-          this._currentUser.set(user);
-          this._authStatus.set(AuthStatus.authenticated);
-          localStorage.setItem('token', token);
-          console.log({user, token});
-        } ),
-        map( () => true ),
-
-        // TODO: Errores
-        catchError( err => {
-
-          return throwError( () => err.error.message )
-
-        } )
+        map(({ user, token }) => this.setAuthentication(user, token)),
+        catchError(err => {
+          return throwError(() => err.error.message)
+        })
       )
-
     return of(true)
   }
 
@@ -55,24 +51,16 @@ export class AuthService {
     if (!token) return of(false);
 
     const headers = new HttpHeaders()
-      .set("Authorization", `Bearer ${ token }`);
+      .set("Authorization", `Bearer ${token}`);
 
     return this.http.get<CheckTokenResponse>(url, { headers })
       .pipe(
-        map( ({ token, user }) => {
-          this._currentUser.set(user);
-          this._authStatus.set(AuthStatus.authenticated);
-          localStorage.setItem('token', token);
-          return true;
-        }),
-        // Error
-        catchError( () => {
-          this._authStatus.set( AuthStatus.notAuthenticated );
-          return of( false );
-        } )
+        map(({ user, token }) => this.setAuthentication(user, token)),
+        catchError(() => {
+          this._authStatus.set(AuthStatus.notAuthenticated);
+          return of(false);
+        })
       )
-
-
   }
 
 }
