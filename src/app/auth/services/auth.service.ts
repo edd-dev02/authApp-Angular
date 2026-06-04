@@ -51,7 +51,7 @@ export class AuthService {
     const token = localStorage.getItem('token')
 
     if (!token) {
-      this._authStatus.set(AuthStatus.notAuthenticated);
+      this.logout();
       return of(false);
     }
 
@@ -66,6 +66,12 @@ export class AuthService {
           return of(false);
         })
       )
+  }
+
+  logout() {
+    localStorage.removeItem('token');
+    this._currentUser.set( null );
+    this._authStatus.set( AuthStatus.notAuthenticated );
   }
 
 }

@@ -1,12 +1,13 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { isAuthenticatedGuard } from './auth/guards/is-authenticated.guard';
+import { isNotAuthenticatedGuard } from './auth/guards/is-not-authenticated.guard';
 
 const routes: Routes = [
 
   {
     path: 'auth',
-    // guards
+    canActivate: [isNotAuthenticatedGuard], // Sin la función de cerrar sesion, no nos permitira ingresar al Login
     loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule),
   },
   {
