@@ -1,0 +1,7 @@
+.logout {
+    border: 1px solid red;
+    margin: 1.5rem 1rem;
+    padding: 0.3rem;
+    cursor: pointer;
+    border-radius: 10px;
+}
