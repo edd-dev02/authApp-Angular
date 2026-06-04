@@ -1,5 +1,8 @@
 # AuthApp
 
+<img width="726" height="757" alt="image" src="https://github.com/user-attachments/assets/c0bef7b6-18c4-4a87-806b-9c8c97bbfb3c" />
+
+
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
 
 ## Development server
